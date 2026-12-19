@@ -252,7 +252,7 @@
   <script>
     // ================= CẤU HÌNH NỘI DUNG TÙY CHỈNH =================
     const CONFIG = {
-      message: "Anh chúc em bé của anh có mùa giáng sinh thật vui vẻ, cảm mơn bé đã xuất hiện trong đời anh và cho anh cảm giác được yêu được quan tâm nhiều như vậy. Anh cũng đã có nhiều thói quen xấu nhưng khi thêm e thì anh đã quên, anh muốn được làm tất cả những điều tốt đẹp nhất cho em và cùng em làm những điều tốt đẹp hơn nữa cho 2 đứa, bé chỉ cần trả lại cho anh 1 nụ cười thật tươi thoai. Anh yêu bé",
+      message: "Anh chúc em bé của anh có mùa giáng sinh thật vui vẻ, cảm mơn bé đã xuất hiện trong đời anh và cho anh cảm giác được yêu được quan tâm nhiều như vậy. Anh cũng đã có nhiều thói quen xấu nhưng khi thêm e thì anh đã quên, anh muốn được làm tất cả những điều tốt đẹp nhất cho em và cùng em làm những điều tốt đẹp hơn nữa cho 2 đứa, bé chỉ cần trả lại cho anh 1 nụ cười thật tươi thoai. Anh biết là anh đã có với em nhiều hơn là 1 lời hứa, nhưng bé yên tâm là anh vẫn đang từng ngày thực hiện những điều đó rồi. Hmmm, anh cũng thấy anh có nhiều thiếu sót lắm, nên bé thấy chỗ nào bé hong ưng ý bé nói với anh nha. Anh mong bé sẽ luôn hạnh phúc, luôn dịu dàng và ngày càng iu anh nhiều hơn ạ. Anh yêu bé",
       signature: "— Hugh",
       photoUrls: [
         "images/anh1.jpg",
@@ -297,7 +297,7 @@
     }
     const glowTex = createGlowTexture();
 
-    // Texture vệt mưa dài, sắc nét (đã bổ sung đầy đủ để tránh lỗi rainTex is not defined)
+    // Texture vệt mưa dài, sắc nét
     function createRainTexture() {
       const c = document.createElement('canvas');
       c.width = 32;
@@ -647,7 +647,7 @@
     nose.rotation.x = Math.PI / 2;
     nose.position.set(0, 0.98, 0.32);
     snowman.add(bodyBottom, bodyHead, nose);
-    snowman.position.set(3.1, 0, 0);
+    snowman.position.set(3.65, 0, 0);
     orbitGroup.add(snowman);
 
     const reindeer = new THREE.Group();
@@ -660,9 +660,127 @@
     const redNose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), new THREE.MeshBasicMaterial({ color: 0xff1e42 }));
     redNose.position.set(0, 0.9, 0.54);
     reindeer.add(deerBody, deerHead, redNose);
-    reindeer.position.set(-3.1, 0, 0);
+    reindeer.position.set(-3.65, 0, 0);
     reindeer.rotation.y = Math.PI;
     orbitGroup.add(reindeer);
+
+    // ================= 5B. HAI NGƯỜI QUE NHẢY MÚA DƯỚI CÂY THÔNG =================
+    const dancersGroup = new THREE.Group();
+    masterTreeGroup.add(dancersGroup);
+    const dancers = [];
+
+    function createStickFigure({ x, z, rotY, stickColor, emissiveColor, hatColor, hasDress = false, dressColor = 0xe11d48 }) {
+      const root = new THREE.Group();
+      root.position.set(x, 0, z);
+      root.rotation.y = rotY;
+
+      const bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+
+      const stickMat = new THREE.MeshStandardMaterial({
+        color: stickColor,
+        emissive: emissiveColor,
+        emissiveIntensity: 0.55,
+        roughness: 0.35
+      });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+
+      // Thân
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.34, 6, 12), stickMat);
+      torso.position.y = 0.64;
+      bodyPivot.add(torso);
+
+      // Váy nhỏ (cho nhân vật thứ 2)
+      if (hasDress) {
+        const dress = new THREE.Mesh(
+          new THREE.ConeGeometry(0.2, 0.32, 16),
+          new THREE.MeshStandardMaterial({
+            color: dressColor,
+            emissive: dressColor,
+            emissiveIntensity: 0.35,
+            roughness: 0.5
+          })
+        );
+        dress.position.y = 0.56;
+        bodyPivot.add(dress);
+      }
+
+      // Đầu + 2 mắt
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 20), stickMat);
+      head.position.y = 1.01;
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), eyeMat);
+      eyeL.position.set(-0.052, 1.03, 0.135);
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.052;
+      bodyPivot.add(head, eyeL, eyeR);
+
+      // Mũ Noel nhỏ trên đầu
+      const hatGroup = new THREE.Group();
+      hatGroup.position.y = 1.13;
+      hatGroup.rotation.z = hasDress ? 0.16 : -0.16;
+      const hatCone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.13, 0.28, 16),
+        new THREE.MeshStandardMaterial({ color: hatColor, emissive: hatColor, emissiveIntensity: 0.3, roughness: 0.6 })
+      );
+      hatCone.position.y = 0.14;
+      const hatBrim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.135, 0.03, 8, 20),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      hatBrim.rotation.x = Math.PI / 2;
+      const hatPom = new THREE.Mesh(
+        new THREE.SphereGeometry(0.038, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      hatPom.position.y = 0.28;
+      hatGroup.add(hatCone, hatBrim, hatPom);
+      bodyPivot.add(hatGroup);
+
+      // Cánh tay (tâm xoay tại vai)
+      const leftArmPivot = new THREE.Group();
+      leftArmPivot.position.set(-0.04, 0.82, 0);
+      const armGeo = new THREE.CapsuleGeometry(0.028, 0.28, 6, 10);
+      const leftArm = new THREE.Mesh(armGeo, stickMat);
+      leftArm.position.y = -0.17;
+      leftArmPivot.add(leftArm);
+
+      const rightArmPivot = new THREE.Group();
+      rightArmPivot.position.set(0.04, 0.82, 0);
+      const rightArm = new THREE.Mesh(armGeo, stickMat);
+      rightArm.position.y = -0.17;
+      rightArmPivot.add(rightArm);
+      bodyPivot.add(leftArmPivot, rightArmPivot);
+
+      // Đôi chân (tâm xoay tại hông)
+      const leftLegPivot = new THREE.Group();
+      leftLegPivot.position.set(-0.075, 0.42, 0);
+      const legGeo = new THREE.CapsuleGeometry(0.03, 0.34, 6, 10);
+      const leftLeg = new THREE.Mesh(legGeo, stickMat);
+      leftLeg.position.y = -0.21;
+      leftLegPivot.add(leftLeg);
+
+      const rightLegPivot = new THREE.Group();
+      rightLegPivot.position.set(0.075, 0.42, 0);
+      const rightLeg = new THREE.Mesh(legGeo, stickMat);
+      rightLeg.position.y = -0.21;
+      rightLegPivot.add(rightLeg);
+      bodyPivot.add(leftLegPivot, rightLegPivot);
+
+      dancersGroup.add(root);
+      return { bodyPivot, leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot };
+    }
+
+    dancers.push(
+      createStickFigure({
+        x: -0.9, z: 2.55, rotY: 0.28,
+        stickColor: 0xffffff, emissiveColor: 0xbfdbfe, hatColor: 0xdc2626
+      }),
+      createStickFigure({
+        x: 0.9, z: 2.55, rotY: -0.28,
+        stickColor: 0xfff1f2, emissiveColor: 0xfbcfe8, hatColor: 0xec4899,
+        hasDress: true, dressColor: 0xe11d48
+      })
+    );
 
     const snowSceneGroup = new THREE.Group();
     snowSceneGroup.visible = false;
@@ -907,12 +1025,14 @@
         storyBox.classList.remove('visible');
         snowSceneGroup.visible = false;
         orbitGroup.visible = true;
+        dancersGroup.visible = true;
         photoOrbitGroup.visible = true;
       } else if (mode === 'SCATTER') {
         centerText.style.opacity = '0';
         storyBox.classList.remove('visible');
         snowSceneGroup.visible = false;
         orbitGroup.visible = false;
+        dancersGroup.visible = false;
         photoOrbitGroup.visible = true;
       } else if (mode === 'SNOW') {
         targetRotY = 0;
@@ -920,6 +1040,7 @@
         storyBox.classList.add('visible');
         snowSceneGroup.visible = true;
         orbitGroup.visible = false;
+        dancersGroup.visible = false;
         photoOrbitGroup.visible = false;
         silhouetteMat.opacity = 0;
         startTypewriter();
@@ -1147,6 +1268,20 @@
       orbitGroup.rotation.y += 0.018;
       snowman.position.y = Math.abs(Math.sin(elapsed * 5)) * 0.22;
       reindeer.position.y = Math.abs(Math.cos(elapsed * 5)) * 0.22;
+
+      // Chuyển động nhảy múa của 2 người que (lệch nhịp nhau cho vui mắt)
+      dancers.forEach((d, idx) => {
+        const phase = elapsed * 5.2 + idx * Math.PI;
+        d.bodyPivot.position.y = Math.abs(Math.sin(phase)) * 0.16;
+        d.bodyPivot.rotation.z = Math.sin(phase * 0.5) * 0.14;
+        d.bodyPivot.rotation.y = Math.sin(phase * 0.5) * 0.22;
+
+        d.leftArmPivot.rotation.z = -2.1 + Math.sin(phase) * 0.48;
+        d.rightArmPivot.rotation.z = 2.1 - Math.sin(phase) * 0.48;
+
+        d.leftLegPivot.rotation.x = Math.sin(phase) * 0.38;
+        d.rightLegPivot.rotation.x = -Math.sin(phase) * 0.38;
+      });
 
       // 8. Bóng người hạt ánh sáng hiện dần trong cảnh ngắm tuyết
       if (currentMode === 'SNOW') {
